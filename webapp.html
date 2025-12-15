@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BYU Basketball Player Guessing Game</title>
+
+<style>
+    body {
+        background: #f0f6ff;
+        font-family: Arial, sans-serif;
+        color: #002e7a;
+        text-align: center;
+        padding: 30px;
+    }
+
+    h1 {
+        margin-bottom: 10px;
+    }
+
+    .stats {
+        font-size: 1.1rem;
+        margin-bottom: 20px;
+    }
+
+    .game-box {
+        background: white;
+        width: 60%;
+        margin: 0 auto;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    img {
+        width: 220px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border: 3px solid #002e7a;
+        opacity: 0;
+        transition: opacity 1s ease-in;
+    }
+
+    .fade-in {
+        opacity: 1 !important;
+    }
+
+    input {
+        padding: 10px;
+        width: 60%;
+        border: 2px solid #002e7a;
+        border-radius: 6px;
+        font-size: 1rem;
+    }
+
+    button {
+        margin-top: 15px;
+        padding: 10px 20px;
+        background: #002e7a;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+
+    button:hover {
+        background: #001a40;
+    }
+
+    .result {
+        margin-top: 20px;
+        font-size: 1.2rem;
+        min-height: 40px;
+    }
+
+    .success {
+        color: green;
+        font-weight: bold;
+    }
+
+    .shake {
+        animation: shake 0.4s;
+    }
+
+    @keyframes shake {
+        0% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        50% { transform: translateX(5px); }
+        75% { transform: translateX(-5px); }
+        100% { transform: translateX(0); }
+    }
+</style>
+
+</head>
+<body>
+
+<h1>Guess the BYU Basketball Player</h1>
+
+<div class="stats">
+    Score: <span id="score">0</span> |
+    Streak: <span id="streak">0</span>
+</div>
+
+<div class="game-box">
+    <img id="playerImage" src="" alt="Player Image">
+
+    <input id="guessInput" placeholder="Type the player's name...">
+    <br>
+    <button onclick="checkGuess()">Submit Guess</button>
+
+    <div id="result" class="result"></div>
+</div>
+
+<footer style="margin-top: 40px; text-align: center; color: #002e7a;">
+    <p><a href="scratch.html" style="color:#002e7a; font-weight:bold;">Back to Scratch Page</a></p>
+</footer>
+
+<script>
+    // Player list
+    const allPlayers = [
+     {
+            name: "Rob Wright III",
+            img: "https://byucougars.com/imgproxy/J9t5Eh_7yj4KofZMwFKJ-DBIM7kBkDzi7zptio42nXE/rs:fit:960:0:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2J5dWNvdWdhcnMtcHJvZC8yMDI1LzA5LzA4L2lqbDBleFBreUJISEJPNG5EQkFkaUUxaVZBYXFRR3JqTmZVN3ZTZ2YuanBn.jpg"
+        },
+        {
+            name: "Tyler Mrus",
+            img: "https://byucougars.com/imgproxy/kcIQ7FXk6l1ruPnfavfnqtEJ0JAfl1II--7gQo_JVVQ/rs:fit:960:0:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2J5dWNvdWdhcnMtcHJvZC8yMDI1LzA5LzA4LzNDeGZ2Z0VlUzlYeXJWenN6ZnBMRGsxNDgwaFJDUGR2bTE5V3BDTDAuanBn.jpg"
+        },
+        {
+            name: "AJ Dybantsa",
+            img: "https://byucougars.com/imgproxy/F41LjSFREd5j1KGqglYiNvm5XACTHPHD3LR-iERGs_s/rs:fit:960:0:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2J5dWNvdWdhcnMtcHJvZC8yMDI1LzA5LzA4L3Nwb3hadzRZajVjZ2VWelIxZkZhVEFyUXRNSXZkUmtUYUtpdWNsVTMuanBn.jpg"
+        },
+        {
+            name: "Brody Kozlowski",
+            img: "https://byucougars.com/imgproxy/xrl972dYxbck-spNxdmbH0s7FOZRAe9T1USKGLzMiBw/rs:fit:960:0:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2J5dWNvdWdhcnMtcHJvZC8yMDI1LzA5LzA4L1BEMTZhdXVRSEQzYmNWcTZGeEYxdkExWTlBclRjRFF6dkRPUThhVlouanBn.jpg"
+        },
+        {
+            name: "Mihailo Boskovic",
+            img: "https://byucougars.com/imgproxy/ugmuEnccJiBTx7r_Q1XPPzb1kiDW-SnKaktp__Pgr64/rs:fit:960:0:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2J5dWNvdWdhcnMtcHJvZC8yMDI1LzA5LzA4LzVpbWNDbW96Y2hqdGxPWHNJbnJCRHZUV1lYRmR0YUxJZjhZTGxRdTcuanBn.jpg"
+        },
+        {
+            name: "Aleksej Kostic",
+            img: "https://byucougars.com/imgproxy/Sp886qx--byGHqS_xSHJzmkYRXIhEVJARVKRfX04ZlA/rs:fit:960:0:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2J5dWNvdWdhcnMtcHJvZC8yMDI1LzA5LzA4LzJFN3dMQWN2c3BKWjRXT253bVJ5ME5QbTlFRWhGU0F3S3llS244VHguanBn.jpg"
+        },
+        {
+            name: "Khadim Mboup",
+            img: "https://byucougars.com/imgproxy/TI9o-kvigOBIk12XEUCNK7lRv_gJDhpQib-dZ3GkpIk/rs:fit:960:0:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2J5dWNvdWdhcnMtcHJvZC8yMDI1LzA5LzA4L1EyNlFNcEVpNzI0MW1VOENwZEVPb3hld2M4OXFWaTMwWEpKeHhNNkcuanBn.jpg"
+        },
+        {
+            name: "Nate Pickens",
+            img: "https://byucougars.com/imgproxy/9c99Pmmj0pHmHhPzfNPSKCi_RgGhoFtv9y31UcrXw5o/rs:fit:960:0:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2J5dWNvdWdhcnMtcHJvZC8yMDI1LzA5LzA4L1g2VHBPcUhkZlNiaDlQVEhXTXBSVlRTanNYUHp2Qlp3cXlCc3RheGguanBn.jpg"
+        },
+        {
+            name: "Keiba Keita",
+            img: "https://byucougars.com/imgproxy/n-UTyF2K72oqqKijJFnxj8C6EwOejBXwU6D_t2jSm7A/rs:fit:960:0:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2J5dWNvdWdhcnMtcHJvZC8yMDI1LzA5LzA4LzdVaTZOVGluMnYxdmNEYzZIdnNrYng1eDJ6a2dyaDllRnU4SEVWWG4uanBn.jpg"
+        },
+        {
+            name: "Richie Saunders",
+            img: "https://byucougars.com/imgproxy/HpupaG7d6bncmgZ49CHsU59LIc80xHzU9E3M8eTqO1w/rs:fit:960:0:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2J5dWNvdWdhcnMtcHJvZC8yMDI1LzA5LzA4L2llYjdPUHp3czg3b1J4Z1BxVWkwTUc1cnRTajlkcGhnMVJwRURnTFcuanBn.jpg"
+        },
+        {
+            name: "Dominique Diomande",
+            img: "https://byucougars.com/imgproxy/FYFx4wMQX4c8mIa5dwcGL01f1aBFT1G3kkKrP8D8Rzg/rs:fit:960:0:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2J5dWNvdWdhcnMtcHJvZC8yMDI1LzA5LzA4L1A2NkZpWHFsS3VvaHhYdUpPNkNxdTdxNFViMm96V0RtR0F5M0xJd3UuanBn.jpg"
+        },
+        {
+            name: "Dawson Baker",
+            img: "https://byucougars.com/imgproxy/gePJRDiLCsCfowqTQuNLhLkNMtDbWcj6js0yPwu7sOI/rs:fit:960:0:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2J5dWNvdWdhcnMtcHJvZC8yMDI1LzA5LzA4L3VSenZLckhneFlkTWgyMGxnWkxaZm5hak02UHM2QVk2bFJONVc3ZmouanBn.jpg"
+        },
+        {
+            name: "Kennard Davis Jr.",
+            img: "https://byucougars.com/imgproxy/vJRUe3v5ZjlCG1abUZ2AYUhk0g-226zmayr9S8b3_us/rs:fit:960:0:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2J5dWNvdWdhcnMtcHJvZC8yMDI1LzA5LzA4L0x0VmhsZmJ0SU9QcURRTHV1Q2p2ZGlFeWdDRXR1QnYzZnFSSWNLV08uanBn.jpg"
+        },
+        {
+            name: "Xavion Staton",
+            img: "https://byucougars.com/imgproxy/rb0yozRdLvLlTO8oAaujHnWbIq1RSTeDZl57T1jWTlY/rs:fit:960:0:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2J5dWNvdWdhcnMtcHJvZC8yMDI1LzA5LzA4L1Fvc2NKSzRYcDZXbWdZMlRVOVpwZEtIRDVobEpVWUJQZ3pDV0dPUzcuanBn.jpg"
+        },
+        {
+            name: "Jared McGregor",
+            img: "https://byucougars.com/imgproxy/A9yNh_AbWi2GyaXjWfHEXinkp4TlH429_wT95j3D_HY/rs:fit:960:0:0:0/q:90/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL2J5dWNvdWdhcnMtcHJvZC8yMDI1LzA5LzA4L0RUTXlMa29XcnlpWm9LQ2hJbmp2cGJWS2NiZ1FORUl5N0d4N0g5WnEuanBn.jpg"
+        }
+    ];
+
+    let remainingPlayers = [...allPlayers];
+    let currentPlayer = null;
+
+    let score = 0;
+    let streak = 0;
+
+    function updateStats() {
+        document.getElementById("score").textContent = score;
+        document.getElementById("streak").textContent = streak;
+    }
+
+    function loadNewPlayer() {
+        // Reset if all players used
+        if (remainingPlayers.length === 0) {
+            remainingPlayers = [...allPlayers];
+        }
+
+        // Pick random player from remaining list
+        const index = Math.floor(Math.random() * remainingPlayers.length);
+        currentPlayer = remainingPlayers[index];
+
+        // Remove from pool to avoid repeats
+        remainingPlayers.splice(index, 1);
+
+        // Update image
+        const img = document.getElementById("playerImage");
+        img.classList.remove("fade-in");
+        img.src = currentPlayer.img;
+
+        // Trigger fade-in animation
+        setTimeout(() => img.classList.add("fade-in"), 50);
+
+        // Reset UI
+        document.getElementById("guessInput").value = "";
+        document.getElementById("result").textContent = "";
+    }
+
+function checkGuess() {
+    const guess = document.getElementById("guessInput").value.trim();
+    const result = document.getElementById("result");
+
+    const correct = currentPlayer.name.toLowerCase();
+    const distance = levenshtein(guess.toLowerCase(), correct);
+
+    if (distance <= 2) {  // ✅ allows minor spelling errors
+        score += 10;
+        streak += 1;
+
+        result.innerHTML = `✅ Correct! It's <span class="success">${currentPlayer.name}</span>.`;
+        updateStats();
+
+        setTimeout(loadNewPlayer, 1500);
+    } else {
+        streak = 0;
+        result.textContent = "❌ Incorrect — try again!";
+        result.classList.add("shake");
+        setTimeout(() => result.classList.remove("shake"), 400);
+        updateStats();
+    }
+}
+
+    // Load first player
+    loadNewPlayer();
+    document.getElementById("guessInput").focus();
+
+    // Allow pressing Enter to submit
+document.getElementById("guessInput").addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+        checkGuess();
+    }
+});
+
+// Calculate Levenshtein distance between two strings
+function levenshtein(a, b) {
+    const matrix = [];
+
+    const lenA = a.length;
+    const lenB = b.length;
+
+    for (let i = 0; i <= lenA; i++) {
+        matrix[i] = [i];
+    }
+    for (let j = 0; j <= lenB; j++) {
+        matrix[0][j] = j;
+    }
+
+    for (let i = 1; i <= lenA; i++) {
+        for (let j = 1; j <= lenB; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+
+            matrix[i][j] = Math.min(
+                matrix[i - 1][j] + 1,      // deletion
+                matrix[i][j - 1] + 1,      // insertion
+                matrix[i - 1][j - 1] + cost // substitution
+            );
+        }
+    }
+
+    return matrix[lenA][lenB];
+}
+</script>
+
+</body>
+</html>
